@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ServiceCenter — Vehicle Care, Simplified</title>
+<link rel="stylesheet" href="css/style.css?v=5" />
+</head>
+<body>
+<div id="app">
+  <section id="authView" class="auth-layout">
+    <div class="auth-visual">
+      <div class="brand-mark">🔧 <span>ServiceCenter</span></div>
+      <div class="hero-copy">
+        <span class="eyebrow">SMART VEHICLE SERVICE MANAGEMENT</span>
+        <h1>Your vehicle deserves a better service experience.</h1>
+        <p>Book services, track repairs, manage technicians and keep every workshop operation in one polished workspace.</p>
+        <div class="hero-pills"><span>⚡ Fast booking</span><span>🛠️ Expert mechanics</span><span>📊 Live tracking</span></div>
+      </div>
+      <div class="floating-stat"><strong>24/7</strong><span>Service visibility</span></div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-box">
+        <div class="mobile-brand">🔧 ServiceCenter</div>
+        <div class="auth-heading"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to your workspace</h2><p>Choose your role and continue to your personalized dashboard.</p></div>
+        <div id="authError" class="error-msg"></div>
+        <div class="role-tabs" id="roleTabs">
+          <button class="role-tab active" data-role="customer">👤 Customer</button>
+          <button class="role-tab" data-role="mechanic">🔧 Mechanic</button>
+          <button class="role-tab" data-role="admin">🛡️ Admin</button>
+        </div>
+        <form id="loginForm">
+          <div id="personWrap"><label for="personSelect">Quick demo profile</label><select id="personSelect"></select></div>
+          <label for="loginEmail">Email</label><input id="loginEmail" type="email" placeholder="you@example.com" required />
+          <label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="Enter your password" required />
+          <div id="newPersonFields" class="hidden">
+            <label for="loginName">Full name</label><input id="loginName" placeholder="Enter your name" />
+            <label for="loginPhone">Phone</label><input id="loginPhone" placeholder="+91 98765 43210" />
+          </div>
+          <button class="btn-block btn-primary" type="submit" id="loginButton">Continue to dashboard <span>→</span></button>
+        </form>
+        <button class="text-button" id="newPersonButton">+ Create a new profile</button>
+        <p class="demo-note">Demo accounts: admin@servicecenter.com / admin123 · arun@example.com / customer123 · priya@servicecenter.local / mechanic123</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="dashboardView" class="dashboard-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">🔧 <span>ServiceCenter</span></div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav id="sideNav"></nav>
+      <div class="sidebar-bottom"><div class="support-card"><strong>Need help?</strong><span>Our service team is ready.</span><button class="btn-light">Contact support</button></div><button type="button" class="logout-link" id="logoutButton">↪ Sign out</button></div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar"><button class="menu-toggle" id="menuToggle">☰</button><div><span class="eyebrow" id="pageEyebrow">OVERVIEW</span><h1 id="pageTitle">Dashboard</h1></div><div class="topbar-actions"><button class="icon-btn">🔔<span class="notification-dot"></span></button><div class="profile-chip"><div class="avatar" id="avatar">SC</div><div><strong id="userName">User</strong><small id="userRole">Customer</small></div></div></div></header>
+      <div id="toast" class="toast"></div>
+      <div id="dashboardContent"></div>
+    </main>
+  </section>
+</div>
+<script src="js/api.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
+</body>
+</html>
