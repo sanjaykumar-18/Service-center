@@ -147,9 +147,15 @@ def create(body: dict = Body(default={}), user: dict = Depends(require("customer
     with transaction(write=True) as db:
         if not any(s["slot"] == slot and s["left"] for s in availability(db, day)):
             raise HttpError(409, "That time slot was just taken. Please choose another.")
-        new_id = db.execute(
-            "INSERT INTO bookings (customer_id, date, slot, status, data) VALUES (?,?,?,'Pending',?)",
-            (int(user["id"]), day, slot, json.dumps(data))).lastrowid
+        if getattr(db, "connection", None) is not None:  # PostgreSQL adapter
+            new_id = db.execute(
+                "INSERT INTO bookings (customer_id, date, slot, status, data) "
+                "VALUES (?,?,?,'Pending',?) RETURNING id",
+                (int(user["id"]), day, slot, json.dumps(data))).fetchone()["id"]
+        else:
+            new_id = db.execute(
+                "INSERT INTO bookings (customer_id, date, slot, status, data) VALUES (?,?,?,'Pending',?)",
+                (int(user["id"]), day, slot, json.dumps(data))).lastrowid
         return {"booking": find(db, f"SC-{new_id}")}
 
 

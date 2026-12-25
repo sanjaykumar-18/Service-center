@@ -11,9 +11,14 @@ router = APIRouter()
 
 
 def availability(db, day: str) -> list:
-    taken = dict(db.execute(
-        "SELECT slot, COUNT(*) FROM bookings WHERE date = ? AND status != 'Cancelled' GROUP BY slot",
-        (day,)).fetchall())
+    taken = {
+        row["slot"]: row["count"]
+        for row in db.execute(
+            "SELECT slot, COUNT(*) AS count FROM bookings "
+            "WHERE date = ? AND status != 'Cancelled' GROUP BY slot",
+            (day,),
+        ).fetchall()
+    }
     return [{"slot": s, "left": max(0, catalog.SLOT_CAPACITY - taken.get(s, 0))} for s in catalog.SLOTS]
 
 

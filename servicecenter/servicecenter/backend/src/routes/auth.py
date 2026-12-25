@@ -21,7 +21,7 @@ def login(request: Request, body: dict = Body(default={})):
     if len(recent) >= MAX_FAILURES:
         raise HttpError(429, "Too many failed attempts. Please try again later.")
 
-    role, email = text(body, "role", 20), text(body, "email", 200)
+    role, email = text(body, "role", 20), text(body, "email", 200).lower()
     password = body.get("password")
     password = password.encode() if isinstance(password, str) else b""
     with transaction() as db:
@@ -37,7 +37,7 @@ def login(request: Request, body: dict = Body(default={})):
 
 @router.post("/register", status_code=201)
 def register(body: dict = Body(default={})):
-    name, email, phone = text(body, "name", 80), text(body, "email", 200), text(body, "phone", 20)
+    name, email, phone = text(body, "name", 80), text(body, "email", 200).lower(), text(body, "phone", 20)
     password = body.get("password")
     if not name:
         raise HttpError(400, "Please enter your full name.")

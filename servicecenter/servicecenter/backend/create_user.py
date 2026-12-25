@@ -2,6 +2,11 @@
 import argparse
 import getpass
 import sqlite3
+
+try:
+    import psycopg
+except ImportError:
+    psycopg = None
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -24,6 +29,6 @@ if not 8 <= len(password) or len(password.encode()) > 72:
 try:
     with transaction(write=True) as db:
         add_user(db, a.role, a.name, a.email, password, a.phone, a.skill)
-except sqlite3.IntegrityError:
+except (sqlite3.IntegrityError, psycopg.errors.UniqueViolation if psycopg else sqlite3.IntegrityError):
     raise SystemExit("An account with this email already exists.")
 print(f"Created {a.role}: {a.email}")
