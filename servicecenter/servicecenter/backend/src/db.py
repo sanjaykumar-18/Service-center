@@ -77,8 +77,11 @@ class CompatRow(dict):
     """Mapping row that also supports SQLite-style numeric column access."""
     def __getitem__(self, key):
         if isinstance(key, int):
-            return list(self.values())[key]
+            return list(super().values())[key]
         return super().__getitem__(key)
+
+    def __iter__(self):
+        return iter(super().values())
 
 
 def _pg_row(cursor):
@@ -105,10 +108,12 @@ def transaction(write: bool = False):
     if USE_POSTGRES:
         import psycopg
         from psycopg.rows import tuple_row
-        con = psycopg.connect(DATABASE_URL, row_factory=tuple_row)
+        con = psycopg.connect(DATABASE_URL, row_factory=_pg_row)
         db = PostgresConnection(con)
         try:
             db.execute("BEGIN")
+            if write:
+                db.execute("SELECT pg_advisory_xact_lock(741852963)")
             yield db
             con.commit()
         except Exception:
@@ -134,9 +139,9 @@ def add_user(con, role, name, email, password, phone="", skill="", is_demo=False
         row = con.execute(
             "INSERT INTO users (role, name, email, password_hash, phone, skill, is_demo, created_at) "
             "VALUES (?,?,?,?,?,?,?,?) RETURNING id",
-            (role, name, email, hashed, phone, skill, int(is_demo), now()),
+            (role, name, email.strip().lower(), hashed, phone, skill, int(is_demo), now()),
         ).fetchone()
-        return row[0]
+        return row["id"]
     return con.execute(
         "INSERT INTO users (role, name, email, password_hash, phone, skill, is_demo, created_at)"
         " VALUES (?,?,?,?,?,?,?,?)",
@@ -154,10 +159,10 @@ def init() -> None:
             for table, needed in (("users", {"password_hash", "is_demo", "skill"}),
                                   ("bookings", {"customer_id", "mechanic_id", "data"})):
                 rows = con.execute(
-                    "SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ?",
+                    "SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = %s",
                     (table,),
                 ).fetchall()
-                have = {r[0] for r in rows}
+                have = {r["column_name"] for r in rows}
                 if not needed <= have:
                     raise SystemExit(f"PostgreSQL table '{table}' is missing required columns.")
             con.commit()
