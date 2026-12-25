@@ -80,10 +80,6 @@ class CompatRow(dict):
             return list(super().values())[key]
         return super().__getitem__(key)
 
-    def __iter__(self):
-        return iter(super().values())
-
-
 def _pg_row(cursor):
     names = [column.name for column in cursor.description]
     def make(values):
@@ -107,11 +103,9 @@ def transaction(write: bool = False):
     """One database connection per operation; write transactions serialize booking changes."""
     if USE_POSTGRES:
         import psycopg
-        from psycopg.rows import tuple_row
         con = psycopg.connect(DATABASE_URL, row_factory=_pg_row)
         db = PostgresConnection(con)
         try:
-            db.execute("BEGIN")
             if write:
                 db.execute("SELECT pg_advisory_xact_lock(741852963)")
             yield db
@@ -154,7 +148,9 @@ def init() -> None:
         import psycopg
         con = psycopg.connect(DATABASE_URL, row_factory=_pg_row)
         try:
-            con.execute(POSTGRES_SCHEMA)
+            for statement in POSTGRES_SCHEMA.split(";"):
+                if statement.strip():
+                    con.execute(statement)
             for table, needed in (("users", {"password_hash", "is_demo", "skill"}),
                                   ("bookings", {"customer_id", "mechanic_id", "data"})):
                 rows = con.execute(
