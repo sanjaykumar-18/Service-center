@@ -5,3 +5,4 @@ PyJWT
 bcrypt
 tzdata
 psycopg[binary]
+httpx
