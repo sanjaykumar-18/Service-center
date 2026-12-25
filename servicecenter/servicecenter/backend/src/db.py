@@ -145,15 +145,14 @@ def add_user(con, role, name, email, password, phone="", skill="", is_demo=False
     return con.execute(
         "INSERT INTO users (role, name, email, password_hash, phone, skill, is_demo, created_at)"
         " VALUES (?,?,?,?,?,?,?,?)",
-        (role, name, email, hashed, phone, skill, int(is_demo), now()),
+        (role, name, email.strip().lower(), hashed, phone, skill, int(is_demo), now()),
     ).lastrowid
 
 
 def init() -> None:
     if USE_POSTGRES:
         import psycopg
-        from psycopg.rows import tuple_row
-        con = psycopg.connect(DATABASE_URL, row_factory=tuple_row)
+        con = psycopg.connect(DATABASE_URL, row_factory=_pg_row)
         try:
             con.execute(POSTGRES_SCHEMA)
             for table, needed in (("users", {"password_hash", "is_demo", "skill"}),
